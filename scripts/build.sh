@@ -146,50 +146,20 @@ else
   echo "[WARN] zsmalloc.ko not found after modules_install — module packaging will be skipped for ${SOURCE_TYPE}"
 fi
 ENCORE_FAS_KO=$(find "$MODULES_OUT" -name 'encore_fas.ko' | head -1)
-ATH9K_HTC_KO=$(find "$MODULES_OUT" -name 'ath9k_htc.ko' | head -1)
-MAC80211_KO=$(find "$MODULES_OUT" -name 'mac80211.ko' | head -1)
-CFG80211_KO=$(find "$MODULES_OUT" -name 'cfg80211.ko' | head -1)
 if [ -n "$ENCORE_FAS_KO" ]; then
   cp "$ENCORE_FAS_KO" "$KO_OUT/encore_fas.ko"
   echo "[${SOURCE_TYPE^^}] Collecting encore_fas.ko..."
-fi
-if [ -n "$ATH9K_HTC_KO" ]; then
-  cp "$ATH9K_HTC_KO" "$KO_OUT/ath9k_htc.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting ath9k_htc.ko..."
-fi
-if [ -n "$MAC80211_KO" ]; then
-  cp "$MAC80211_KO" "$KO_OUT/mac80211.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting mac80211.ko..."
-fi
-if [ -n "$CFG80211_KO" ]; then
-  cp "$CFG80211_KO" "$KO_OUT/cfg80211.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting cfg80211.ko..."
 fi
 BR_NETFILTER_KO=$(find "$MODULES_OUT" -name 'br_netfilter.ko' | head -1)
 if [ -n "$BR_NETFILTER_KO" ]; then
   cp "$BR_NETFILTER_KO" "$KO_OUT/br_netfilter.ko"
   echo "[${SOURCE_TYPE^^}] Collecting br_netfilter.ko..."
 fi
-ATH_KO=$(find "$MODULES_OUT" -name 'ath.ko' | head -1)
-ATH9K_HW_KO=$(find "$MODULES_OUT" -name 'ath9k_hw.ko' | head -1)
-ATH9K_COMMON_KO=$(find "$MODULES_OUT" -name 'ath9k_common.ko' | head -1)
-if [ -n "$ATH_KO" ]; then
-  cp "$ATH_KO" "$KO_OUT/ath.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting ath.ko..."
-fi
-if [ -n "$ATH9K_HW_KO" ]; then
-  cp "$ATH9K_HW_KO" "$KO_OUT/ath9k_hw.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting ath9k_hw.ko..."
-fi
-if [ -n "$ATH9K_COMMON_KO" ]; then
-  cp "$ATH9K_COMMON_KO" "$KO_OUT/ath9k_common.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting ath9k_common.ko..."
-fi
-RTL8188GU_KO=$(find "$MODULES_OUT" -name '8188gu.ko' | head -1)
-if [ -n "$RTL8188GU_KO" ]; then
-  cp "$RTL8188GU_KO" "$KO_OUT/8188gu.ko"
-  echo "[${SOURCE_TYPE^^}] Collecting 8188gu.ko..."
-fi
+# NOTE: dongle/wifi .ko collection (ath/ath9k*/8188gu/mac80211/cfg80211)
+# was removed Dec 13: the configs are LIVE in the gki_defconfig base
+# (CFG80211/MAC80211/ATH9K_HTC all =m) and past seiran_core zips shipped
+# those modules; dropped per owner decision (dongle use-case is gone),
+# and nothing built here may replace vendor partition modules.
 
 DURATION=$(( $(date +%s) - START ))
 if [ "${USE_CCACHE:-false}" = "true" ] && command -v ccache &>/dev/null; then

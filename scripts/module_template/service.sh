@@ -16,13 +16,6 @@ _pick() {
   esac
   echo "$2"
 }
-if [ -f "${MODDIR}/module/ath9k_htc.ko" ]; then
-  insmod ${MODDIR}/module/mac80211.ko 2>/dev/null
-  insmod ${MODDIR}/module/ath.ko 2>/dev/null
-  insmod ${MODDIR}/module/ath9k_hw.ko 2>/dev/null
-  insmod ${MODDIR}/module/ath9k_common.ko 2>/dev/null
-  insmod ${MODDIR}/module/ath9k_htc.ko 2>/dev/null
-fi
 # Vorpal cpufreq governor — SM6225 has 2 fixed clusters (little: policy0, big: policy4)
 _GV=$(_pick cpufreq vorpal /sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors)
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null

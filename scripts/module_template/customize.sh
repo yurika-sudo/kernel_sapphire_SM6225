@@ -18,7 +18,6 @@ if [ -f "$V/app/seiran.apk" ]; then
 fi
 unzip -o "$ZIPFILE" -x 'seiran-verify/*' 'app/*' SHA256SUMS SHA256SUMS.sig -d "$MODPATH" >&2
 rm -rf "$V"
-chmod +x "$MODPATH/tools/inotifywait"
 
 cat /proc/version | grep -qE '^Linux version (5\.15|6\.12)\.' || abort "! This module only supports the sapphire 5.15 kernel."
 
