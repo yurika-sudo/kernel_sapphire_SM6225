@@ -27,6 +27,16 @@ fi
 _GV=$(_pick cpufreq vorpal /sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors)
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor 2>/dev/null
+
+# Lift mi_thermal_interface's cold-state FREQ_QOS_MAX cap (root cause, Dec 13:
+# OEM thermal engine writes a low default tier — big cluster stuck at 2400000
+# vs cpuinfo 2803200 even cold; clamp is governor-independent PM QoS).
+# This only lifts the COLD cap to the hardware max: the engine still re-limits
+# via cpu_limits on real heat — that behavior is intentional and stays.
+_L0MAX=$(cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/null)
+_L4MAX=$(cat /sys/devices/system/cpu/cpufreq/policy4/cpuinfo_max_freq 2>/dev/null)
+[ -n "$_L0MAX" ] && echo "cpu0 $_L0MAX" > /sys/class/thermal/thermal_message/cpu_limits 2>/dev/null
+[ -n "$_L4MAX" ] && echo "cpu4 $_L4MAX" > /sys/class/thermal/thermal_message/cpu_limits 2>/dev/null
 # PowerSuspend screen on/off is handled in-kernel since r155
 # (screen_state_notifier -> powersuspend panel hook). No userspace
 # watcher needed anymore; kernel handles brightness 0-crossing.
