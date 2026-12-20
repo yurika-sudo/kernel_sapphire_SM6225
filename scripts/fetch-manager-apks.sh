@@ -68,7 +68,7 @@ _fetch_release() {
   # runner IP, which made curl -sf fail silently and skip the fallback.
   local auth=()
   [ -n "${GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-  json=$(curl -sf --max-time 20 "${auth[@]}" \
+  json=$(curl -sfL --max-time 20 "${auth[@]}" \
     "https://api.github.com/repos/${repo}/releases/latest") || {
     echo "[FALLBACK] $label: no GitHub release reachable for $repo"
     return 0
@@ -110,12 +110,12 @@ _fetch_release() {
 
 _fetch "KernelSU-Next/KernelSU-Next" "${KSUN_MANAGER_ARTIFACT_ID:-}"         "ksun"
 _fetch "KernelSU-Next/KernelSU-Next" "${KSUN_MANAGER_SPOOFED_ARTIFACT_ID:-}" "ksun-spoofed"
-_fetch "SukiSU-Ultra/SukiSU-Ultra" "${SKSU_MANAGER_ARTIFACT_ID:-}"           "sksu"
-_fetch "SukiSU-Ultra/SukiSU-Ultra" "${SKSU_MANAGER_SPOOFED_ARTIFACT_ID:-}"   "sksu-spoofed"
+_fetch "SukiSU-Nova/SukiSU-Nova" "${SKSU_MANAGER_ARTIFACT_ID:-}"           "sksu"
+_fetch "SukiSU-Nova/SukiSU-Nova" "${SKSU_MANAGER_SPOOFED_ARTIFACT_ID:-}"   "sksu-spoofed"
 
 # SukiSU driver builds come from a Forgejo instance whose CI artifacts are not
 # reachable via API, so fall back to the mirror's release APK when the lookup
 # produced no artifact.
 if [ -z "${SKSU_MANAGER_ARTIFACT_ID:-}" ] && ! ls ./manager_apks/ 2>/dev/null | grep -qi "sukisu"; then
-  _fetch_release "SukiSU-Ultra/SukiSU-Ultra" "sksu-release"
+  _fetch_release "SukiSU-Nova/SukiSU-Nova" "sksu-release" "sksu"
 fi
