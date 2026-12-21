@@ -89,7 +89,7 @@ fun SeiranApp() {
         }
     }
 
-    LaunchedEffect(Unit) { runCheck() }
+    LaunchedEffect(Unit) { runCheck(); Tune.bootFix() }
 
     DisposableEffect(activity) {
         val obs = object : LifecycleEventObserver {

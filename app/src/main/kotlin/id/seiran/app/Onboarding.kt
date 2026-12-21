@@ -447,7 +447,10 @@ fun Onboarding(
             Button(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    if (last) onFinish() else step += 1
+                    if (last) {
+                        Tune.bootFix()
+                        onFinish()
+                    } else step += 1
                 },
                 enabled = step != 1 || rootOk,
                 modifier = Modifier.height(56.dp),

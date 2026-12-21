@@ -3,4 +3,5 @@ name=Seiran Core
 version=r@BUILD_NUM@-@COMMIT@
 versionCode=@BUILD_NUM@
 author=superuseryu
+description=Seiran carrier: app + thermal cap lift + governor re-apply | @COMMIT@
 banner=banner.webp

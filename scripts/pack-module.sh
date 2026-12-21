@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# pack-module.sh — build a per-variant KSU/Magisk module zip carrying
-# zram.ko + zsmalloc.ko + runtime tweaks (ADIOS I/O, Vorpal cpufreq),
-# so the full seiran_core feature set reaches the device
-# (CONFIG_ZRAM=m means it never ships via the Image-only AnyKernel3 zip).
+# pack-module.sh — build a per-variant KSU/Magisk module zip that carries
+# the Seiran app + the two boot fixes that must run outside the app
+# (thermal cpu_limits cold-cap lift, governor re-apply after the ROM's
+# init.rc reset). zram/zsmalloc are built into the kernel since r278, so
+# no .ko files ship here anymore.
 #
 # env: SOURCE_TYPE (e.g. oss-ksun), WORK_DIR, TEMPLATE_DIR (defaults to
 # scripts/module_template relative to this script), OUT_ZIP (optional)
-# NOTE: module_template now ships the core skeleton only (no dongle/wifi
-# logic); dongle handling and tools were dropped Dec 13.
 set -e
 
 : "${SOURCE_TYPE:?}"
@@ -18,29 +17,16 @@ SHORT_SHA="${COMMIT_SHA:0:8}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_DIR="${TEMPLATE_DIR:-$SCRIPT_DIR/module_template}"
-KO_DIR="${WORK_DIR}/out/dist/ko"
 STAGE_DIR="${WORK_DIR}/out/seiran-core"
 OUT_ZIP="${OUT_ZIP:-${WORK_DIR}/out/seiran-core.zip}"
 
-if [ ! -f "${KO_DIR}/zram.ko" ] || [ ! -f "${KO_DIR}/zsmalloc.ko" ]; then
-  echo "[SKIP] ${SOURCE_TYPE}: zram.ko/zsmalloc.ko not found in ${KO_DIR} — did build.sh's modules step run and succeed?"
-  exit 0
-fi
-
 rm -rf "$STAGE_DIR"
-mkdir -p "$STAGE_DIR/module"
+mkdir -p "$STAGE_DIR"
 
-# Copy template, substituting @VARIANT@ with the actual variant name.
+# Copy template (carrier-only), substituting @VARIANT@/@COMMIT@/@BUILD_NUM@.
 cp -r "$TEMPLATE_DIR"/. "$STAGE_DIR"/
 mv "$STAGE_DIR/module.prop.template" "$STAGE_DIR/module.prop"
 sed -i "s/@VARIANT@/${SOURCE_TYPE}/g; s/@COMMIT@/${SHORT_SHA}/g; s/@BUILD_NUM@/${BUILD_NUM}/g" "$STAGE_DIR/module.prop" "$STAGE_DIR/customize.sh"
-
-cp "${KO_DIR}/zram.ko" "$STAGE_DIR/module/zram.ko"
-cp "${KO_DIR}/zsmalloc.ko" "$STAGE_DIR/module/zsmalloc.ko"
-[ -f "${KO_DIR}/br_netfilter.ko" ] && cp "${KO_DIR}/br_netfilter.ko" "$STAGE_DIR/module/br_netfilter.ko"
-# NOTE: dongle/wifi .ko collection (ath/ath9k*/8188gu/mac80211/cfg80211)
-# and the cfg80211 /vendor*,/vendor_dlkm* overlay were REMOVED Dec 13 —
-# never ship replacements for vendor partition modules.
 
 chmod +x "$STAGE_DIR/customize.sh" "$STAGE_DIR/post-fs-data.sh" "$STAGE_DIR/action.sh"
 [ -f "$STAGE_DIR/service.sh" ] && chmod +x "$STAGE_DIR/service.sh"
@@ -55,4 +41,4 @@ bash "$(cd "$(dirname "$0")" && pwd)/signing/ci-sign.sh" "$STAGE_DIR"
 rm -f "$OUT_ZIP"
 (cd "$STAGE_DIR" && zip -r9 -q "$OUT_ZIP" . -x ".*")
 
-echo "[OK] ${SOURCE_TYPE}: packaged $(basename "$OUT_ZIP")"
+echo "[OK] ${SOURCE_TYPE}: packaged $(basename "$OUT_ZIP") (app carrier, no .ko)"

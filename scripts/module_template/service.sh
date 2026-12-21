@@ -1,12 +1,12 @@
 #!/system/bin/sh
-# service.sh — runs after boot_completed, overrides ROM init.rc governor reset
+# service.sh — runs after boot_completed. The ROM's late init (init.rc)
+# resets scaling_governor to its walt default, and mi_thermal re-clamps
+# FREQ_QOS_MAX to a low cold-state tier (see the cap lift below).
 # Wait for boot_completed then sleep to outlast ROM's late-init governor reset
 until [ "$(getprop sys.boot_completed)" = "1" ]; do
   sleep 2
 done
 sleep 3
-# Atheros AR9271 — load driver chain (firmware at /vendor/firmware/htc_9271.fw)
-MODDIR=${0%/*}
 _SP=/data/adb/seiran
 # Seiran Tune: saved pick if valid, else default
 _pick() {
@@ -30,6 +30,5 @@ _L0MAX=$(cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/nul
 _L4MAX=$(cat /sys/devices/system/cpu/cpufreq/policy4/cpuinfo_max_freq 2>/dev/null)
 [ -n "$_L0MAX" ] && echo "cpu0 $_L0MAX" > /sys/class/thermal/thermal_message/cpu_limits 2>/dev/null
 [ -n "$_L4MAX" ] && echo "cpu4 $_L4MAX" > /sys/class/thermal/thermal_message/cpu_limits 2>/dev/null
-# PowerSuspend screen on/off is handled in-kernel since r155
-# (screen_state_notifier -> powersuspend panel hook). No userspace
-# watcher needed anymore; kernel handles brightness 0-crossing.
+# PowerSuspend screen on/off is handled in-kernel since r155; zram is
+# built into the kernel since r278 (the app Tune covers the rest).
