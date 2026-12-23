@@ -51,7 +51,6 @@ on:
         default: "6.12"
         options:
           - 6.12
-          - 5.15
 
 permissions:
   contents: write

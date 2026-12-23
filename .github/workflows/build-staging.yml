@@ -18,7 +18,6 @@ on:
         default: "6.12"
         options:
           - 6.12
-          - 5.15
       ksu_variants:
         description: "KSU variant(s) to build"
         type: choice
