@@ -61,6 +61,15 @@ if [ "$MODE" = "success" ]; then
     COMMIT_LINE="<a href='https://github.com/${GITHUB_REPOSITORY}/commit/${SHA}'>${SHORT_SHA}</a>"
   fi
 
+  # Kernel repo commit — embedded in the build's uname as -k<short-sha>
+  # (e.g. 6.12.123-android16-6-r635-b351f883-k20603ad)
+  KERNEL_COMMIT=$(printf '%s' "${KERNEL_UNAME:-}" | sed -n 's/.*-k\([0-9a-f]\{7,\}\).*/\1/p')
+  if [ -n "$KERNEL_COMMIT" ]; then
+    KERNEL_LINE="<a href='https://github.com/superuseryu/kernel_xiaomi_sm6225/commit/${KERNEL_COMMIT}'>k${KERNEL_COMMIT}</a>"
+  else
+    KERNEL_LINE="<code>${KERNEL_UNAME:-unknown}</code>"
+  fi
+
   # Branch + actor
   BRANCH_LINE="${GITHUB_REF_NAME:-unknown} · ${GITHUB_ACTOR:-yurika-sudo}"
 
@@ -69,6 +78,7 @@ if [ "$MODE" = "success" ]; then
   MSG="${MSG}Branch: ${GITHUB_REF_NAME:-unknown}%0A"
   MSG="${MSG}Actor: ${GITHUB_ACTOR:-yurika-sudo}%0A"
   MSG="${MSG}Commit: <a href='https://github.com/${GITHUB_REPOSITORY}/commit/${SHA}'>${SHORT_SHA}</a>%0A"
+  MSG="${MSG}Kernel: ${KERNEL_LINE}%0A"
   [ -n "$COMMIT_MSG" ] && MSG="${MSG}Message: ${COMMIT_MSG}%0A"
   MSG="${MSG}%0A"
   MSG="${MSG}Duration: $((DURATION/60))m $((DURATION%60))s%0A"
@@ -101,9 +111,9 @@ if [ "$MODE" = "success" ]; then
   # Send audit log
   if [ -n "${LOG_AUDIT_ZIP:-}" ] && [ -f "${LOG_AUDIT_ZIP:-}" ]; then
     if (( $(echo "${LOG_AUDIT_SIZE_MB:-0} < 45" | bc -l) )); then
-      _tg_doc "$LOG_AUDIT_ZIP" "📋 $(basename "$LOG_AUDIT_ZIP") — ${LOG_AUDIT_SIZE_MB} MB"
+      _tg_doc "$LOG_AUDIT_ZIP" "$(basename "$LOG_AUDIT_ZIP") — ${LOG_AUDIT_SIZE_MB} MB"
     else
-      _tg_msg "📋 Log too large (${LOG_AUDIT_SIZE_MB} MB) — grab from <a href='${RELEASE_LINK}'>release</a>."
+      _tg_msg "Log too large (${LOG_AUDIT_SIZE_MB} MB) — grab from <a href='${RELEASE_LINK}'>release</a>."
     fi
   fi
 
